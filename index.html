@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eternal Night: A Reykjavik Romance</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --midnight: #0a0e1a;
+            --charcoal: #1a1f2e;
+            --crimson: #8b1e3f;
+            --gold: #c9a961;
+            --ice: #e8f1f5;
+            --snow: #f5f5f5;
+        }
+
+        body {
+            font-family: 'Cormorant Garamond', serif;
+            background: linear-gradient(135deg, var(--midnight) 0%, var(--charcoal) 100%);
+            color: var(--ice);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        .grain {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.03;
+            pointer-events: none;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><filter id="noise"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="4" /></filter><rect width="100%" height="100%" filter="url(%23noise)" opacity="0.5"/></svg>');
+            z-index: 1000;
+        }
+
+        .visual-novel {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .title-screen {
+            text-align: center;
+            padding: 4rem 2rem;
+            animation: fadeIn 2s ease-out;
+        }
+
+        .title {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(2.5rem, 8vw, 5rem);
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            background: linear-gradient(135deg, var(--gold) 0%, var(--ice) 50%, var(--gold) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+            text-shadow: 0 0 40px rgba(201, 169, 97, 0.3);
+        }
+
+        .subtitle {
+            font-size: 1.5rem;
+            font-style: italic;
+            color: var(--gold);
+            margin-bottom: 3rem;
+            letter-spacing: 0.15em;
+        }
+
+        .start-btn {
+            font-family: 'Cinzel', serif;
+            font-size: 1.2rem;
+            padding: 1rem 3rem;
+            background: linear-gradient(135deg, var(--crimson), #6b1530);
+            color: var(--ice);
+            border: 2px solid var(--gold);
+            cursor: pointer;
+            letter-spacing: 0.1em;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .start-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(201, 169, 97, 0.3), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .start-btn:hover::before {
+            left: 100%;
+        }
+
+        .start-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(139, 30, 63, 0.5);
+        }
+
+        .scene-container {
+            display: none;
+            animation: fadeIn 1s ease-out;
+        }
+
+        .scene-container.active {
+            display: block;
+        }
+
+        .scene {
+            background: linear-gradient(180deg, rgba(26, 31, 46, 0.95) 0%, rgba(10, 14, 26, 0.98) 100%);
+            border: 1px solid rgba(201, 169, 97, 0.3);
+            border-radius: 4px;
+            padding: 3rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            position: relative;
+        }
+
+        .scene::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+        }
+
+        .scene-image {
+            width: 100%;
+            height: 400px;
+            background-size: cover;
+            background-position: center;
+            margin-bottom: 2rem;
+            border: 2px solid rgba(201, 169, 97, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .scene-image::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, transparent 50%, rgba(10, 14, 26, 0.7) 100%);
+        }
+
+        .character-name {
+            font-family: 'Cinzel', serif;
+            font-size: 1.8rem;
+            color: var(--gold);
+            margin-bottom: 1rem;
+            letter-spacing: 0.08em;
+        }
+
+        .character-name.dracula {
+            color: var(--crimson);
+        }
+
+        .character-name.eva {
+            color: var(--ice);
+        }
+
+        .dialogue {
+            font-size: 1.3rem;
+            line-height: 1.8;
+            margin-bottom: 2rem;
+            font-style: italic;
+            text-indent: 2rem;
+        }
+
+        .choices {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .choice-btn {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.1rem;
+            padding: 1.2rem 2rem;
+            background: linear-gradient(135deg, rgba(26, 31, 46, 0.8), rgba(10, 14, 26, 0.9));
+            color: var(--ice);
+            border: 1px solid rgba(201, 169, 97, 0.4);
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .choice-btn::before {
+            content: '→';
+            position: absolute;
+            left: 1rem;
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .choice-btn:hover {
+            background: linear-gradient(135deg, rgba(139, 30, 63, 0.3), rgba(107, 21, 48, 0.4));
+            border-color: var(--gold);
+            padding-left: 3rem;
+            transform: translateX(10px);
+        }
+
+        .choice-btn:hover::before {
+            opacity: 1;
+        }
+
+        .location-tag {
+            font-family: 'Cinzel', serif;
+            font-size: 0.9rem;
+            color: var(--gold);
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            margin-bottom: 1.5rem;
+            padding: 0.5rem 1rem;
+            border-left: 3px solid var(--crimson);
+            background: rgba(139, 30, 63, 0.1);
+        }
+
+        .stats {
+            display: flex;
+            gap: 2rem;
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: rgba(10, 14, 26, 0.5);
+            border: 1px solid rgba(201, 169, 97, 0.2);
+        }
+
+        .stat {
+            flex: 1;
+            text-align: center;
+        }
+
+        .stat-label {
+            font-family: 'Cinzel', serif;
+            font-size: 0.9rem;
+            color: var(--gold);
+            margin-bottom: 0.5rem;
+            letter-spacing: 0.1em;
+        }
+
+        .stat-bar {
+            height: 8px;
+            background: rgba(26, 31, 46, 0.8);
+            border: 1px solid rgba(201, 169, 97, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--crimson), var(--gold));
+            transition: width 0.8s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes flicker {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+
+        .snowfall {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        .snowflake {
+            position: absolute;
+            top: -10px;
+            color: rgba(232, 241, 245, 0.6);
+            font-size: 1rem;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .scene {
+                padding: 1.5rem;
+            }
+
+            .dialogue {
+                font-size: 1.1rem;
+            }
+
+            .stats {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="grain"></div>
+    <div class="snowfall" id="snowfall"></div>
+
+    <div class="visual-novel">
+        <div class="title-screen" id="titleScreen">
+            <h1 class="title">ETERNAL NIGHT</h1>
+            <p class="subtitle">A Reykjavik Romance</p>
+            <button class="start-btn" onclick="startGame()">BEGIN YOUR STORY</button>
+        </div>
+
+        <div class="scene-container" id="gameContainer">
+            <div id="sceneContent"></div>
+            <div class="stats">
+                <div class="stat">
+                    <div class="stat-label">Trust</div>
+                    <div class="stat-bar">
+                        <div class="stat-fill" id="trustBar" style="width: 30%"></div>
+                    </div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Mystery</div>
+                    <div class="stat-bar">
+                        <div class="stat-fill" id="mysteryBar" style="width: 80%"></div>
+                    </div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Romance</div>
+                    <div class="stat-bar">
+                        <div class="stat-fill" id="romanceBar" style="width: 20%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Create snowfall effect
+        function createSnowflakes() {
+            const snowfall = document.getElementById('snowfall');
+            for (let i = 0; i < 50; i++) {
+                const snowflake = document.createElement('div');
+                snowflake.classList.add('snowflake');
+                snowflake.textContent = '❄';
+                snowflake.style.left = Math.random() * 100 + '%';
+                snowflake.style.animationDuration = (Math.random() * 10 + 10) + 's';
+                snowflake.style.animationDelay = Math.random() * 10 + 's';
+                snowflake.style.fontSize = (Math.random() * 0.5 + 0.5) + 'rem';
+                snowfall.appendChild(snowflake);
+            }
+        }
+        createSnowflakes();
+
+        let currentStats = {
+            trust: 30,
+            mystery: 80,
+            romance: 20
+        };
+
+        const scenes = {
+            start: {
+                location: "Hotel Borg — Grand Lobby",
+                background: "linear-gradient(135deg, rgba(139, 30, 63, 0.3), rgba(10, 14, 26, 0.9)), url('data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"400\" height=\"400\"><rect fill=\"%231a1f2e\" width=\"400\" height=\"400\"/><circle cx=\"200\" cy=\"150\" r=\"80\" fill=\"%23c9a961\" opacity=\"0.1\"/><rect x=\"50\" y=\"250\" width=\"300\" height=\"3\" fill=\"%23c9a961\" opacity=\"0.3\"/></svg>')",
+                character: null,
+                dialogue: "The December wind howls outside Hotel Borg, Reykjavik's most luxurious five-star establishment. You are Eva Sigurdardóttir, an art curator visiting from Copenhagen for a prestigious auction. As you enter the grand art deco lobby, your eyes are drawn to a solitary figure standing before the fireplace—a tall, pale man in an impeccable black suit, seemingly unaffected by the room's warmth.",
+                choices: [
+                    { text: "Approach the mysterious stranger with confidence", next: "approach", stats: { romance: 5, mystery: -10 } },
+                    { text: "Observe him discreetly from the bar", next: "observe", stats: { mystery: 10, trust: -5 } },
+                    { text: "Head directly to your suite, it's been a long journey", next: "suite", stats: { trust: 5 } }
+                ]
+            },
+            approach: {
+                location: "Hotel Borg — Grand Lobby",
+                background: "linear-gradient(135deg, rgba(139, 30, 63, 0.4), rgba(10, 14, 26, 0.9)), url('data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"400\" height=\"400\"><rect fill=\"%231a1f2e\" width=\"400\" height=\"400\"/><circle cx=\"200\" cy=\"200\" r=\"100\" fill=\"%238b1e3f\" opacity=\"0.2\"/></svg>')",
+                character: "Dracula",
+                dialogue: "He turns before you speak, as if sensing your presence. His eyes are impossibly dark, ageless. 'Good evening,' he says, his accent indeterminate—neither Icelandic nor quite European. 'I am Count Vladislaus. You seem... different from the usual guests. An artist, perhaps? Or someone who appreciates the darkness in beauty?' His smile reveals teeth that catch the firelight strangely.",
+                choices: [
+                    { text: "'I'm Eva, an art curator. Your observation is... unsettling.'", next: "unsettling", stats: { trust: 10, mystery: 5 } },
+                    { text: "'Count? That's rather old-fashioned. Are you a collector?'", next: "collector", stats: { romance: 10, mystery: -5 } },
+                    { text: "Deflect with humor: 'I appreciate beauty, but prefer sunlight.'", next: "sunlight", stats: { romance: -5, trust: 5 } }
+                ]
+            },
+            observe: {
+                location: "Hotel Borg — Lobby Bar",
+                background: "linear-gradient(135deg, rgba(10, 14, 26, 0.9), rgba(26, 31, 46, 0.8)), url('data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"400\" height=\"400\"><rect fill=\"%231a1f2e\" width=\"400\" height=\"400\"/><rect x=\"100\" y=\"100\" width=\"200\" height=\"200\" fill=\"%23c9a961\" opacity=\"0.05\"/></svg>')",
+                character: "Eva",
+                dialogue: "From your seat at the bar, nursing an Icelandic gin, you watch the stranger. He doesn't move. Doesn't breathe visibly. For twenty minutes, he remains perfectly still, staring into the flames as if remembering something from long ago. The bartender brings him nothing. Then, without turning, he speaks across the room: 'Observation is the mark of either a cautious heart or a curious one, Miss Sigurdardóttir. Which are you?'",
+                choices: [
+                    { text: "How does he know my name? Confront him directly.", next: "confront", stats: { trust: -10, mystery: 15 } },
+                    { text: "Play along: 'Perhaps both, Mr...?'", next: "playalong", stats: { romance: 10, trust: 5 } },
+                    { text: "Leave immediately—something is very wrong here.", next: "leave", stats: { mystery: 20, romance: -15 } }
+                ]
+            },
+            suite: {
+                location: "Hotel Borg — Penthouse Suite",
+                background: "linear-gradient(180deg, rgba(10, 14, 26, 0.95), rgba(26, 31, 46, 0.9)), url('data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"400\" height=\"400\"><rect fill=\"%231a1f2e\" width=\"400\" height=\"400\"/><rect x=\"0\" y=\"350\" width=\"400\" height=\"50\" fill=\"%23c9a961\" opacity=\"0.1\"/></svg>')",
+                character: "Eva",
+                dialogue: "Your suite is breathtaking—floor-to-ceiling windows overlooking the aurora-lit harbor, modern Icelandic design mixing with art deco elegance. As you unpack, you notice an envelope on the pillow. Inside, on cream parchment with elegant calligraphy: 'Dear Miss Sigurdardóttir, I request the pleasure of your company for dinner tomorrow evening, 9 PM, private dining room. The collection you've come to appraise holds secrets beyond monetary value. — Count V. Tepes'",
+                choices: [
+                    { text: "Research this 'Count Tepes' online immediately", next: "research", stats: { mystery: 15, trust: -5 } },
+                    { text: "Accept the invitation—business is business", next: "accept", stats: { romance: 5, trust: 10 } },
+                    { text: "Ignore it and focus on tomorrow's auction preparations", next: "ignore", stats: { trust: -10, mystery: -10 } }
+                ]
+            },
+            unsettling: {
+                location: "Hotel Borg — Grand Lobby",
+                background: "linear-gradient(135deg, rgba(139, 30, 63, 0.5), rgba(10, 14, 26, 0.95)), url('data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"400\" height=\"400\"><rect fill=\"%231a1f2e\" width=\"400\" height=\"400\"/><circle cx=\"300\" cy=\"100\" r=\"60\" fill=\"%238b1e3f\" opacity=\"0.3\"/></svg>')",
+                character: "Dracula",
+                dialogue: "'Honesty,' he muses, stepping closer. You notice he casts no shadow on the marble floor. 'How rare. How... refreshing. Yes, Eva—may I call you Eva?—I am unsettling. Five centuries of existence tends to have that effect. I've come to Reykjavik because the long winter nights remind me of home. And because I've heard of your expertise. I have paintings that need... authentication. Caravaggio's lost works. Originals I acquired... directly from the artist.'",
+                choices: [
+                    { text: "'You're saying you met Caravaggio? That would make you over 400 years old.'", next: "revelation", stats: { mystery: 20, trust: 10 } },
+                    { text: "'This is absurd. I'm calling security.'", next: "security", stats: { mystery: -15, romance: -20 } },
+                    { text: "'Prove it. Show me these paintings.'", next: "paintings", stats: { romance: 15, mystery: 10 } }
+                ]
+            },
+            collector: {
+                location: "Hotel Borg — Grand Lobby",
+                background: "linear-gradient(135deg, rgba(139, 30, 63, 0.4), rgba(10, 14, 26, 0.9)), url('data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"400\" height=\"400\"><rect fill=\"%231a1f2e\" width=\"400\" height=\"400\"/><path d=\"M200,100 L220,180 L300,180 L240,230 L260,310 L200,260 L140,310 L160,230 L100,180 L180,180 Z\" fill=\"%23c9a961\" opacity=\"0.15\"/></svg>')",
+                character: "Dracula",
+                dialogue: "His laugh is low, almost musical. 'Old-fashioned? Perhaps. But some traditions endure for good reason. Yes, I collect—art, experiences, moments of genuine human connection. So rare in this digital age.' He extends his hand; his fingers are cold as ice. 'I am indeed a collector, Eva. And I believe you and I could have a most... stimulating professional relationship. Walk with me to the rooftop terrace? The northern lights are exceptional tonight.'",
+                choices: [
+                    { text: "Accept his hand and go to the terrace", next: "terrace", stats: { romance: 20, trust: -10 } },
+                    { text: "'Perhaps a drink in the bar first? Somewhere... warmer.'", next: "barscene", stats: { romance: 10, trust: 10 } },
+                    { text: "'It's late. Can we discuss this tomorrow over coffee?'", next: "coffee", stats: { trust: 15, romance: -5 } }
+                ]
+            },
+            revelation: {
+                location: "Hotel Borg — Private Gallery",
+                background: "linear-gradient(135deg, rgba(10, 14, 26, 0.98), rgba(139, 30, 63, 0.3)), url('data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"400\" height=\"400\"><rect fill=\"%231a1f2e\" width=\"400\" height=\"400\"/><rect x=\"50\" y=\"100\" width=\"120\" height=\"180\" fill=\"%23c9a961\" opacity=\"0.1\"/><rect x=\"230\" y=\"100\" width=\"120\" height=\"180\" fill=\"%23c9a961\" opacity=\"0.1\"/></svg>')",
+                character: "Dracula",
+                dialogue: "He leads you to a private viewing room in the hotel's basement. The walls are lined with masterpieces you've only seen in textbooks—but these are different. More vibrant. More alive. 'I am Vlad Dracula,' he says simply. 'Son of Dracul. And yes, I knew Caravaggio. Watched him paint by candlelight in Rome. These are his originals. The museums have excellent forgeries.' He pauses. 'I'm telling you this because in 500 years, you're the first person whose heartbeat didn't quicken with greed when seeing them. Only with wonder.'",
+                choices: [
+                    { text: "'If this is true... why reveal yourself to me?'", next: "whyme", stats: { romance: 25, trust: 15 } },
+                    { text: "'I need time to process this. This is impossible.'", next: "process", stats: { mystery: 15, trust: 10 } },
+                    { text: "Reach out and touch one of the paintings", next: "touch", stats: { romance: 15, mystery: 10 } }
+                ]
+            },
+            terrace: {
+                location: "Hotel Borg — Rooftop Terrace",
+                background: "linear-gradient(180deg, rgba(10, 14, 26, 0.7), rgba(139, 30, 63, 0.4)), url('data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"400\" height=\"400\"><rect fill=\"%231a1f2e\" width=\"400\" height=\"400\"/><path d=\"M0,350 Q100,320 200,340 T400,330 L400,400 L0,400 Z\" fill=\"%23c9a961\" opacity=\"0.08\"/><circle cx=\"100\" cy=\"80\" r=\"40\" fill=\"%2398fb98\" opacity=\"0.2\"/><circle cx=\"300\" cy=\"60\" r=\"50\" fill=\"%2398fb98\" opacity=\"0.15\"/></svg>')",
+                character: "Dracula",
+                dialogue: "The aurora borealis dances overhead in ribbons of green and violet. The wind is brutal, but he seems unaffected. 'Beautiful, isn't it? I've watched these lights for centuries, from different lands. But here, in the endless winter darkness, they feel like... home.' He turns to you. 'Eva, I must confess something. I didn't choose this hotel by chance. I've been following your career. Your writing on Renaissance art, your theory about darkness in beauty... you understand what others cannot. That beauty and horror are inseparable.'",
+                choices: [
+                    { text: "'You've been following me? That's...' (step closer)", next: "stepcloser", stats: { romance: 30, trust: -15 } },
+                    { text: "'I'm flattered but concerned. How long have you been watching?'", next: "watching", stats: { mystery: 20, trust: 5 } },
+                    { text: "'The aurora is lovely, but I'm freezing. Shall we go inside?'", next: "inside", stats: { romance: 10, trust: 10 } }
+                ]
+            },
+            whyme: {
+                location: "Hotel Borg — Private Gallery",
+                background: "linear-gradient(135deg, rgba(10, 14, 26, 0.98), rgba(139, 30, 63, 0.4)), url('data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"400\" height=\"400\"><rect fill=\"%231a1f2e\" width=\"400\" height=\"400\"/><circle cx=\"200\" cy=\"200\" r=\"150\" fill=\"%238b1e3f\" opacity=\"0.2\"/></svg>')",
+                character: "Dracula",
+                dialogue: "He moves closer, and you realize his eyes hold centuries of loneliness. 'Because, Eva... in 500 years of immortality, I've learned that connection is rarer than any art. You see beauty where others see only darkness. You understand that some things are worth preserving beyond time. I'm tired of hiding. Tired of pretending. And I think... perhaps you're tired of the shallow world of auction houses and forgeries. I'm offering you truth. And if you'll have me... eternity.'",
+                choices: [
+                    { text: "'Eternity? You're talking about...'", next: "eternity", stats: { romance: 35, mystery: 25 } },
+                    { text: "'This is moving too fast. I need air.'", next: "needair", stats: { trust: 5, romance: -10 } },
+                    { text: "Reach up and touch his face", next: "touchface", stats: { romance: 40, trust: 20 } }
+                ]
+            },
+            eternity: {
+                location: "Hotel Borg — Private Gallery",
+                background: "linear-gradient(135deg, rgba(139, 30, 63, 0.6), rgba(10, 14, 26, 0.95)), url('data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"400\" height=\"400\"><rect fill=\"%231a1f2e\" width=\"400\" height=\"400\"/><circle cx=\"200\" cy=\"200\" r=\"180\" fill=\"%23c9a961\" opacity=\"0.15\"/></svg>')",
+                character: "Dracula",
+                dialogue: "'Yes,' he says softly. 'I'm offering you the choice I never had. To become like me. Immortal. To see every corner of this world, to watch civilizations rise and fall, to preserve and protect the art that moves you. But I won't lie—there's a price. The sun becomes your enemy. Blood becomes your sustenance. And everyone you've known who chooses mortality will eventually fade while you remain. It's a lonely existence. Unless...' He takes your hand. 'Unless you have someone to share eternity with.'",
+                choices: [
+                    { text: "'Yes. I want this. I want you.'", next: "accept_immortality", stats: { romance: 50, trust: 30 } },
+                    { text: "'I need time to think. This is too much.'", next: "think", stats: { trust: 20, mystery: 10 } },
+                    { text: "'Show me what you are. Truly. No more secrets.'", next: "transformation", stats: { romance: 30, mystery: 30 } }
+                ]
+            },
+            touchface: {
+                location: "Hotel Borg — Private Gallery",
+                background: "linear-gradient(135deg, rgba(139, 30, 63, 0.7), rgba(10, 14, 26, 0.9)), url('data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"400\" height=\"400\"><rect fill=\"%231a1f2e\" width=\"400\" height=\"400\"/><path d=\"M200,100 C150,150 150,250 200,300 C250,250 250,150 200,100\" fill=\"%238b1e3f\" opacity=\"0.3\"/></svg>')",
+                character: "Dracula",
+                dialogue: "His skin is cool, smooth like marble. He closes his eyes at your touch, and for a moment, he looks almost human. Almost vulnerable. 'Eva,' he whispers, and then his eyes open—they've changed, darker, more intense. 'I haven't felt warmth in so long. Your touch... it reminds me of what I was. What I lost.' He leans into your hand. 'I could give you everything. Show you wonders beyond imagination. But I need to know you understand what I am. What we could be together.'",
+                choices: [
+                    { text: "Kiss him", next: "kiss", stats: { romance: 50, trust: 25 } },
+                    { text: "'Show me your true form. I want to see all of you.'", next: "trueform", stats: { romance: 35, mystery: 25 } },
+                    { text: "'I understand. And I'm not afraid.'", next: "notafraid", stats: { romance: 40, trust: 30 } }
+                ]
+            },
+            accept_immortality: {
+                location: "Hotel Borg — Penthouse Suite",
+                background: "linear-gradient(135deg, rgba(139, 30, 63, 0.8), rgba(10, 14, 26, 0.95)), url('data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"400\" height=\"400\"><rect fill=\"%231a1f2e\" width=\"400\" height=\"400\"/><circle cx=\"200\" cy=\"200\" r=\"200\" fill=\"%238b1e3f\" opacity=\"0.4\"/><circle cx=\"200\" cy=\"200\" r=\"100\" fill=\"%23c9a961\" opacity=\"0.2\"/></svg>')",
+                character: "Dracula",
+                dialogue: "The transformation happens at dawn, as the last stars fade over Reykjavik. He's gentle, reverent, as he draws you close. 'This will hurt,' he warns, 'but only for a moment.' His bite is sharp, intimate, and then... everything changes. The world explodes into sensation—you can hear heartbeats in the hotel below, smell the snow on mountains miles away, see colors you never knew existed. And most powerfully, you feel his presence, his mind, intertwined with yours across centuries. 'Welcome,' he whispers against your neck, 'to eternity, my love.' Outside, the sun rises, but together in the darkness, you've found your own eternal light.",
+                choices: [
+                    { text: "The Beginning of Forever — [ENDING: ETERNAL ROMANCE]", next: "end", stats: { romance: 100, trust: 50 } }
+                ]
+            },
+            kiss: {
+                location: "Hotel Borg — Private Gallery",
+                background: "linear-gradient(135deg, rgba(139, 30, 63, 0.9), rgba(10, 14, 26, 0.95)), url('data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"400\" height=\"400\"><rect fill=\"%231a1f2e\" width=\"400\" height=\"400\"/><circle cx=\"200\" cy=\"200\" r=\"220\" fill=\"%23c9a961\" opacity=\"0.25\"/></svg>')",
+                character: "Dracula",
+                dialogue: "The kiss is cold at first, then warming, as if your life force awakens something long dormant in him. When you pull back, his eyes are filled with something you never expected to see in a creature of legend—hope. 'In 500 years,' he breathes, 'I've never... Eva, you make me feel almost human again.' The aurora outside the window flares brighter, as if the universe itself approves. 'Stay with me,' he pleads. 'Not as a victim or a conquest, but as an equal. As my partner through the ages. I can give you the world, if you'll give me your trust.'",
+                choices: [
+                    { text: "'I'm yours. Forever.'", next: "accept_immortality", stats: { romance: 50, trust: 40 } },
+                    { text: "'Let's start with tonight. One night at a time.'", next: "onenight", stats: { romance: 35, trust: 25 } }
+                ]
+            },
+            onenight: {
+                location: "Hotel Borg — Penthouse Suite",
+                background: "linear-gradient(180deg, rgba(10, 14, 26, 0.9), rgba(139, 30, 63, 0.5)), url('data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"400\" height=\"400\"><rect fill=\"%231a1f2e\" width=\"400\" height=\"400\"/><rect x=\"0\" y=\"300\" width=\"400\" height=\"100\" fill=\"%23c9a961\" opacity=\"0.15\"/></svg>')",
+                character: "Eva",
+                dialogue: "And so begins the most unusual romance in Reykjavik's history. By day, you curate exhibitions, maintain your mortal life. By night, you meet Dracula in his secret world—viewing lost masterpieces, discussing philosophy across centuries, dancing under the aurora. He never pressures you for more, content to simply exist in your presence. Months pass. Then a year. And slowly, you realize: immortality isn't about living forever. It's about finding someone worth living for. One winter evening, as snow falls over the harbor, you finally understand your answer. 'Vlad,' you say, 'I'm ready. Make me yours. Truly.' His smile could light up the eternal darkness. 'My love,' he replies, 'you've been mine since that first night. Welcome home.'",
+                choices: [
+                    { text: "A New Eternity — [ENDING: ETERNAL PARTNERSHIP]", next: "end", stats: { romance: 100, trust: 100 } }
+                ]
+            },
+            end: {
+                location: "Hotel Borg — Epilogue",
+                background: "linear-gradient(135deg, rgba(139, 30, 63, 0.4), rgba(10, 14, 26, 0.98)), url('data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"400\" height=\"400\"><rect fill=\"%231a1f2e\" width=\"400\" height=\"400\"/><path d=\"M200,50 L250,150 L350,150 L270,210 L300,310 L200,250 L100,310 L130,210 L50,150 L150,150 Z\" fill=\"%23c9a961\" opacity=\"0.3\"/></svg>')",
+                character: null,
+                dialogue: "Years later, Hotel Borg hosts a remarkable exhibition: 'Shadows and Light: A Journey Through Time.' The curator's notes are signed by Eva Tepes, though no one questions why she looks no older than the day she first arrived. In the penthouse suite, as the midnight sun briefly touches Reykjavik's summer sky, two figures stand watching—one ancient, one newly eternal, both bound by love that transcends time itself. The darkness may be their nature, but together, they've created their own light. Thank you for playing 'Eternal Night: A Reykjavik Romance.'",
+                choices: [
+                    { text: "Play Again", next: "start", stats: { trust: 0, mystery: 0, romance: 0 } }
+                ]
+            }
+        };
+
+        function startGame() {
+            document.getElementById('titleScreen').style.display = 'none';
+            document.getElementById('gameContainer').classList.add('active');
+            loadScene('start');
+        }
+
+        function loadScene(sceneId) {
+            const scene = scenes[sceneId];
+            if (!scene) return;
+
+            const sceneContent = document.getElementById('sceneContent');
+            sceneContent.innerHTML = `
+                <div class="scene">
+                    <div class="location-tag">${scene.location}</div>
+                    <div class="scene-image" style="background: ${scene.background}"></div>
+                    ${scene.character ? `<div class="character-name ${scene.character.toLowerCase()}">${scene.character}</div>` : ''}
+                    <div class="dialogue">${scene.dialogue}</div>
+                    ${scene.choices ? `
+                        <div class="choices">
+                            ${scene.choices.map((choice, index) => `
+                                <button class="choice-btn" onclick="makeChoice('${sceneId}', ${index})">
+                                    ${choice.text}
+                                </button>
+                            `).join('')}
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function makeChoice(currentSceneId, choiceIndex) {
+            const scene = scenes[currentSceneId];
+            const choice = scene.choices[choiceIndex];
+
+            // Update stats
+            if (choice.stats) {
+                Object.keys(choice.stats).forEach(stat => {
+                    currentStats[stat] = Math.max(0, Math.min(100, currentStats[stat] + choice.stats[stat]));
+                });
+                updateStatBars();
+            }
+
+            // Load next scene
+            loadScene(choice.next);
+        }
+
+        function updateStatBars() {
+            document.getElementById('trustBar').style.width = currentStats.trust + '%';
+            document.getElementById('mysteryBar').style.width = currentStats.mystery + '%';
+            document.getElementById('romanceBar').style.width = currentStats.romance + '%';
+        }
+    </script>
+</body>
+</html>
